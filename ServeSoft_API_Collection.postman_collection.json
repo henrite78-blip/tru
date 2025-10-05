@@ -1,0 +1,637 @@
+{
+  "info": {
+    "name": "ServeSoft API - SmartBite Backend",
+    "description": "Complete API collection for testing ServeSoft backend endpoints",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Check Admin Exists",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api_auth.php?action=checkAdmin",
+              "host": ["{{base_url}}"],
+              "path": ["api_auth.php"],
+              "query": [
+                {
+                  "key": "action",
+                  "value": "checkAdmin"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Register - Admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"System Admin\",\n  \"email\": \"admin@smartbite.cm\",\n  \"phone\": \"+237 680 938 302\",\n  \"password\": \"Admin123!\",\n  \"confirm\": \"Admin123!\",\n  \"role\": \"admin\",\n  \"town\": \"Yaoundé\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api_auth.php?action=register",
+              "host": ["{{base_url}}"],
+              "path": ["api_auth.php"],
+              "query": [
+                {
+                  "key": "action",
+                  "value": "register"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Register - Customer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"John Doe\",\n  \"email\": \"john.doe@example.com\",\n  \"phone\": \"+237 680 123 456\",\n  \"password\": \"Test123!\",\n  \"confirm\": \"Test123!\",\n  \"role\": \"customer\",\n  \"town\": \"Douala\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api_auth.php?action=register",
+              "host": ["{{base_url}}"],
+              "path": ["api_auth.php"],
+              "query": [
+                {
+                  "key": "action",
+                  "value": "register"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Register - Restaurant Owner",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Restaurant Owner\",\n  \"email\": \"owner@restaurant.cm\",\n  \"phone\": \"+237 680 111 222\",\n  \"password\": \"Owner123!\",\n  \"confirm\": \"Owner123!\",\n  \"role\": \"owner\",\n  \"town\": \"Douala\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api_auth.php?action=register",
+              "host": ["{{base_url}}"],
+              "path": ["api_auth.php"],
+              "query": [
+                {
+                  "key": "action",
+                  "value": "register"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Register - Delivery Agent",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Delivery Agent\",\n  \"email\": \"agent@smartbite.cm\",\n  \"phone\": \"+237 680 333 444\",\n  \"password\": \"Agent123!\",\n  \"confirm\": \"Agent123!\",\n  \"role\": \"agent\",\n  \"town\": \"Douala\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api_auth.php?action=register",
+              "host": ["{{base_url}}"],
+              "path": ["api_auth.php"],
+              "query": [
+                {
+                  "key": "action",
+                  "value": "register"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.success) {",
+                  "        pm.environment.set(\"user_id\", jsonData.user.id);",
+                  "        pm.environment.set(\"user_role\", jsonData.user.role);",
+                  "        pm.environment.set(\"user_email\", jsonData.user.email);",
+                  "        console.log(\"Logged in as:\", jsonData.user.role);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"john.doe@example.com\",\n  \"password\": \"Test123!\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api_auth.php?action=login",
+              "host": ["{{base_url}}"],
+              "path": ["api_auth.php"],
+              "query": [
+                {
+                  "key": "action",
+                  "value": "login"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Check Auth Status",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api_auth.php?action=check",
+              "host": ["{{base_url}}"],
+              "path": ["api_auth.php"],
+              "query": [
+                {
+                  "key": "action",
+                  "value": "check"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api_auth.php?action=logout",
+              "host": ["{{base_url}}"],
+              "path": ["api_auth.php"],
+              "query": [
+                {
+                  "key": "action",
+                  "value": "logout"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "Get All Users",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api_admin.php?action=get_users&role=ALL",
+              "host": ["{{base_url}}"],
+              "path": ["api_admin.php"],
+              "query": [
+                {
+                  "key": "action",
+                  "value": "get_users"
+                },
+                {
+                  "key": "role",
+                  "value": "ALL"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Restaurant",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Chez Marie\",\n  \"address\": \"Bonamoussadi, Douala\",\n  \"phone\": \"+237 680 555 666\",\n  \"location\": \"Douala\",\n  \"status\": \"ACTIVE\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api_admin.php?action=create_restaurant",
+              "host": ["{{base_url}}"],
+              "path": ["api_admin.php"],
+              "query": [
+                {
+                  "key": "action",
+                  "value": "create_restaurant"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Restaurant",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"restaurant_id\": 1,\n  \"name\": \"Chez Marie Updated\",\n  \"address\": \"Bonamoussadi, Douala\",\n  \"phone\": \"+237 680 555 666\",\n  \"location\": \"Douala\",\n  \"status\": \"ACTIVE\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api_admin.php?action=update_restaurant",
+              "host": ["{{base_url}}"],
+              "path": ["api_admin.php"],
+              "query": [
+                {
+                  "key": "action",
+                  "value": "update_restaurant"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Restaurant Manager",
+      "item": [
+        {
+          "name": "Get Restaurant Info",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api_manager.php?action=get_restaurant_info",
+              "host": ["{{base_url}}"],
+              "path": ["api_manager.php"],
+              "query": [
+                {
+                  "key": "action",
+                  "value": "get_restaurant_info"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Add Menu Item",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ndolé\",\n  \"description\": \"Traditional Cameroonian dish with bitter leaves\",\n  \"category\": \"Main Course\",\n  \"price\": 2500,\n  \"available\": true\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api_manager.php?action=add_menu_item",
+              "host": ["{{base_url}}"],
+              "path": ["api_manager.php"],
+              "query": [
+                {
+                  "key": "action",
+                  "value": "add_menu_item"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Menu Item",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"menu_id\": 1,\n  \"name\": \"Ndolé Special\",\n  \"description\": \"Traditional Cameroonian dish with bitter leaves and fish\",\n  \"category\": \"Main Course\",\n  \"price\": 3000,\n  \"available\": true\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api_manager.php?action=update_menu_item",
+              "host": ["{{base_url}}"],
+              "path": ["api_manager.php"],
+              "query": [
+                {
+                  "key": "action",
+                  "value": "update_menu_item"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete Menu Item",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"menu_id\": 1\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api_manager.php?action=delete_menu_item",
+              "host": ["{{base_url}}"],
+              "path": ["api_manager.php"],
+              "query": [
+                {
+                  "key": "action",
+                  "value": "delete_menu_item"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Orders",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api_manager.php?action=get_orders&status=ALL&type=ALL",
+              "host": ["{{base_url}}"],
+              "path": ["api_manager.php"],
+              "query": [
+                {
+                  "key": "action",
+                  "value": "get_orders"
+                },
+                {
+                  "key": "status",
+                  "value": "ALL"
+                },
+                {
+                  "key": "type",
+                  "value": "ALL"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Order Status",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"order_id\": 1,\n  \"status\": \"CONFIRMED\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api_manager.php?action=update_order_status",
+              "host": ["{{base_url}}"],
+              "path": ["api_manager.php"],
+              "query": [
+                {
+                  "key": "action",
+                  "value": "update_order_status"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Customer",
+      "item": [
+        {
+          "name": "Get Menu",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api_customer.php?action=get_menu&restaurant_id=1",
+              "host": ["{{base_url}}"],
+              "path": ["api_customer.php"],
+              "query": [
+                {
+                  "key": "action",
+                  "value": "get_menu"
+                },
+                {
+                  "key": "restaurant_id",
+                  "value": "1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Place Order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"restaurant_id\": 1,\n  \"order_type\": \"DELIVERY\",\n  \"delivery_address\": \"Akwa, Douala\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api_customer.php?action=place_order",
+              "host": ["{{base_url}}"],
+              "path": ["api_customer.php"],
+              "query": [
+                {
+                  "key": "action",
+                  "value": "place_order"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get My Orders",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api_customer.php?action=get_orders",
+              "host": ["{{base_url}}"],
+              "path": ["api_customer.php"],
+              "query": [
+                {
+                  "key": "action",
+                  "value": "get_orders"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delivery Agent",
+      "item": [
+        {
+          "name": "Get Available Deliveries",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api_driver.php?action=get_deliveries&status=ALL",
+              "host": ["{{base_url}}"],
+              "path": ["api_driver.php"],
+              "query": [
+                {
+                  "key": "action",
+                  "value": "get_deliveries"
+                },
+                {
+                  "key": "status",
+                  "value": "ALL"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Accept Delivery",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"delivery_id\": 1\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api_driver.php?action=accept_delivery",
+              "host": ["{{base_url}}"],
+              "path": ["api_driver.php"],
+              "query": [
+                {
+                  "key": "action",
+                  "value": "accept_delivery"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost/github%20REpo/servesoft",
+      "type": "string"
+    }
+  ]
+}
