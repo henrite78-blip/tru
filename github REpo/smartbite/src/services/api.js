@@ -64,7 +64,7 @@ export const authAPI = {
     throw new Error('Not authenticated');
   }),
   logout: () => api.get('/api_auth.php?action=logout'),
-  checkAdmin: () => api.get('/api_auth.php?action=check'),
+  checkAdmin: () => api.get('/api_auth.php?action=checkAdmin'),
 };
 
 export const usersAPI = {

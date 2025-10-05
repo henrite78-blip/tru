@@ -51,22 +51,22 @@ try {
             // Get user roles
             require 'session_helper.php';
             $roles = getUserRoles($conn, $account['UserID']);
-            
-            // Determine primary role
+
+            // Determine primary role (priority: admin > owner > agent > customer)
             $primaryRole = 'customer';
             $roleData = null;
-            
+
             foreach ($roles as $role) {
                 if ($role['type'] === 'admin') {
                     $primaryRole = 'admin';
                     $roleData = $role;
                     break;
-                } elseif ($role['type'] === 'manager') {
-                    $primaryRole = 'manager';
+                } elseif ($role['type'] === 'owner') {
+                    $primaryRole = 'owner';
                     $roleData = $role;
                     break;
-                } elseif ($role['type'] === 'driver') {
-                    $primaryRole = 'driver';
+                } elseif ($role['type'] === 'agent') {
+                    $primaryRole = 'agent';
                     $roleData = $role;
                 } elseif ($role['type'] === 'customer' && !$roleData) {
                     $roleData = $role;
@@ -111,6 +111,8 @@ try {
             $email = trim($data['email'] ?? '');
             $password = $data['password'] ?? '';
             $confirm = $data['confirm'] ?? '';
+            $role = $data['role'] ?? 'customer';
+            $town = trim($data['town'] ?? '');
 
             // Validation
             if (empty($name) || empty($email) || empty($password) || empty($confirm)) {
@@ -131,14 +133,23 @@ try {
                 exit;
             }
 
-            if (strlen($password) < 8 || 
-                !preg_match('/[A-Z]/', $password) || 
-                !preg_match('/[a-z]/', $password) || 
-                !preg_match('/\d/', $password) || 
-                !preg_match('/[^A-Za-z0-9]/', $password)) {
+            if (strlen($password) < 6) {
                 http_response_code(400);
-                echo json_encode(['error' => 'Password must be at least 8 characters with uppercase, lowercase, number, and symbol']);
+                echo json_encode(['error' => 'Password must be at least 6 characters']);
                 exit;
+            }
+
+            // Check if admin already exists
+            if ($role === 'admin') {
+                $stmt = $conn->prepare('SELECT AdminID FROM Admin LIMIT 1');
+                $stmt->execute();
+                $result = $stmt->get_result();
+                if ($result->num_rows > 0) {
+                    http_response_code(400);
+                    echo json_encode(['error' => 'Admin account already exists']);
+                    exit;
+                }
+                $stmt->close();
             }
 
             $conn->begin_transaction();
@@ -157,12 +168,62 @@ try {
                 $stmt->execute();
                 $stmt->close();
 
-                // Create customer role by default
-                $stmt = $conn->prepare('INSERT INTO Customer (UserID) VALUES (?)');
-                $stmt->bind_param('i', $userId);
-                $stmt->execute();
-                $customerId = $stmt->insert_id;
-                $stmt->close();
+                // Create role-specific records
+                if ($role === 'customer') {
+                    $stmt = $conn->prepare('INSERT INTO Customer (UserID) VALUES (?)');
+                    $stmt->bind_param('i', $userId);
+                    $stmt->execute();
+                    $stmt->close();
+                } elseif ($role === 'admin') {
+                    $stmt = $conn->prepare('INSERT INTO Admin (UserID) VALUES (?)');
+                    $stmt->bind_param('i', $userId);
+                    $stmt->execute();
+                    $stmt->close();
+                } elseif ($role === 'owner') {
+                    // Owner becomes a manager - create staff and manager records
+                    $stmt = $conn->prepare('INSERT INTO Customer (UserID) VALUES (?)');
+                    $stmt->bind_param('i', $userId);
+                    $stmt->execute();
+                    $stmt->close();
+
+                    $staffRole = 'MANAGER';
+                    $status = 'ACTIVE';
+                    $stmt = $conn->prepare('INSERT INTO RestaurantStaff (UserID, RestaurantID, Role, DateHired, Status) VALUES (?, NULL, ?, CURDATE(), ?)');
+                    $stmt->bind_param('iss', $userId, $staffRole, $status);
+                    $stmt->execute();
+                    $staffId = $stmt->insert_id;
+                    $stmt->close();
+
+                    $stmt = $conn->prepare('INSERT INTO RestaurantManager (StaffID) VALUES (?)');
+                    $stmt->bind_param('i', $staffId);
+                    $stmt->execute();
+                    $stmt->close();
+                } elseif ($role === 'agent') {
+                    // Agent becomes a delivery agent - create staff and delivery agent records
+                    $stmt = $conn->prepare('INSERT INTO Customer (UserID) VALUES (?)');
+                    $stmt->bind_param('i', $userId);
+                    $stmt->execute();
+                    $stmt->close();
+
+                    $staffRole = 'DELIVERY';
+                    $status = 'ACTIVE';
+                    $stmt = $conn->prepare('INSERT INTO RestaurantStaff (UserID, RestaurantID, Role, DateHired, Status) VALUES (?, NULL, ?, CURDATE(), ?)');
+                    $stmt->bind_param('iss', $userId, $staffRole, $status);
+                    $stmt->execute();
+                    $staffId = $stmt->insert_id;
+                    $stmt->close();
+
+                    $stmt = $conn->prepare('INSERT INTO DeliveryAgent (StaffID) VALUES (?)');
+                    $stmt->bind_param('i', $staffId);
+                    $stmt->execute();
+                    $stmt->close();
+                } else {
+                    // Default to customer if unknown role
+                    $stmt = $conn->prepare('INSERT INTO Customer (UserID) VALUES (?)');
+                    $stmt->bind_param('i', $userId);
+                    $stmt->execute();
+                    $stmt->close();
+                }
 
                 $conn->commit();
 
@@ -218,6 +279,16 @@ try {
             session_unset();
             session_destroy();
             echo json_encode(['success' => true]);
+            break;
+
+        case 'checkAdmin':
+            $stmt = $conn->prepare('SELECT AdminID FROM Admin LIMIT 1');
+            $stmt->execute();
+            $result = $stmt->get_result();
+            $adminExists = $result->num_rows > 0;
+            $stmt->close();
+
+            echo json_encode(['adminExists' => $adminExists]);
             break;
 
         default:

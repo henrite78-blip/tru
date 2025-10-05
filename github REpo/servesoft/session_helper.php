@@ -37,7 +37,7 @@ function getUserRoles($conn, $userId) {
         $managerResult = $stmt2->get_result();
         if ($managerResult->num_rows > 0) {
             $manager = $managerResult->fetch_assoc();
-            $roles[] = ['type' => 'manager', 'id' => $manager['ManagerID'], 'staffId' => $staffId, 'restaurantId' => $restaurantId];
+            $roles[] = ['type' => 'owner', 'id' => $manager['ManagerID'], 'staffId' => $staffId, 'restaurantId' => $restaurantId];
         }
         $stmt2->close();
 
@@ -47,7 +47,7 @@ function getUserRoles($conn, $userId) {
         $driverResult = $stmt3->get_result();
         if ($driverResult->num_rows > 0) {
             $driver = $driverResult->fetch_assoc();
-            $roles[] = ['type' => 'driver', 'id' => $driver['DeliveryAgentID'], 'staffId' => $staffId, 'restaurantId' => $restaurantId];
+            $roles[] = ['type' => 'agent', 'id' => $driver['DeliveryAgentID'], 'staffId' => $staffId, 'restaurantId' => $restaurantId];
         }
         $stmt3->close();
 
